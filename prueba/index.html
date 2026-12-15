@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Prueba de criterio · Paradixe</title>
+<style>
+:root{--bg:#0b0f17;--card:#121826;--line:#243049;--txt:#e8edf7;--mut:#93a0b8;--ac:#4cc9f0;--ok:#3ddc97;--bad:#ff4d6d;--warn:#ffb703}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+textarea,input{-webkit-user-select:text;user-select:text}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+header b{letter-spacing:.08em}
+#glob{font-variant-numeric:tabular-nums;color:var(--mut)}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:760px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+h1{margin:.2em 0 .4em;font-size:1.7rem}h2{margin:.2em 0 .6em;font-size:1.25rem}
+p,li{color:var(--mut)}li{margin:.35em 0}
+.btn{display:inline-block;border:0;border-radius:12px;background:var(--ac);color:#04111a;font-weight:700;font-size:1rem;padding:13px 22px;cursor:pointer}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.hide{display:none!important}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+label.chk{display:flex;gap:10px;align-items:flex-start;color:var(--txt);margin:10px 0;cursor:pointer}
+.bar{height:8px;background:#1a2336;border-radius:99px;overflow:hidden;margin:6px 0 18px}
+.bar>i{display:block;height:100%;width:100%;background:var(--ac);transition:width .1s linear}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem}
+.clock{font-size:2.6rem;font-weight:800;font-variant-numeric:tabular-nums;text-align:center;margin:6px 0}
+.q{font-size:1.2rem;margin:10px 0 18px;color:var(--txt)}
+.opt{display:block;width:100%;text-align:left;margin:10px 0;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#0f1522;color:var(--txt);font-size:1rem;cursor:pointer}
+.opt:hover{border-color:var(--ac)}
+.opt.sel{background:#16324a;border-color:var(--ac)}
+.hot .bar>i{background:var(--bad)}
+.hot .clock{color:var(--bad);animation:pulse .5s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+body.hotbg{animation:flash 1s infinite}
+@keyframes flash{0%,100%{box-shadow:inset 0 0 0 0 transparent}50%{box-shadow:inset 0 0 120px 10px rgba(255,77,109,.22)}}
+textarea{width:100%;min-height:260px;background:#0f1522;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;resize:vertical}
+.warn{background:#3a2a05;border:1px solid var(--warn);color:#ffd98a;border-radius:10px;padding:10px 14px;margin:10px 0;font-size:.92rem}
+#cd{font-size:7rem;font-weight:900;text-align:center;color:var(--ac)}
+.small{font-size:.85rem;color:var(--mut)}
+footer{padding:10px 20px;text-align:right;font-size:.8rem;color:var(--mut)}
+@media(max-width:560px){.card{padding:18px}.clock{font-size:2.1rem}}
+</style>
+</head>
+<body>
+<header><b>PARADIXE · PRUEBA DE CRITERIO</b><span id="glob"></span></header>
+<main><div class="card" id="app"></div></main>
+<footer>made by Paradixe</footer>
+<script>
+"use strict";
+const BANCO=[{"id": "L1", "tier": 1, "t": 40, "txt": "Un competidor te ofrece 15 % más de salario. Tu empresa está a 2 meses de cerrar un proyecto clave en el que eres pieza central.", "o": {"a": "Acepto ya: el proyecto ya no es mi problema", "b": "Uso la oferta para presionar un aumento, sin intención de irme", "c": "Termino el proyecto, aviso de la oferta a mi jefe y luego decido", "d": "La rechazo de inmediato sin pensarlo mucho"}}, {"id": "H1", "tier": 1, "t": 40, "txt": "Descubres que enviaste una cifra equivocada a un cliente. Nadie lo ha notado.", "o": {"a": "Callo: ya pasó y quizá nadie lo vea", "b": "Corrijo en silencio, sin avisar a nadie", "c": "Aviso hoy a mi jefe y al cliente, y corrijo", "d": "Espero a ver si alguien pregunta"}}, {"id": "P1", "tier": 1, "t": 40, "txt": "Son las 2 a. m., eres el de guardia y producción se cae. No conoces ese módulo.", "o": {"a": "Reinicio todo lo que pueda y rezo", "b": "Contengo el daño, reviso logs, escalo con evidencia y documento", "c": "Espero a que amanezca", "d": "Despierto a todo el equipo sin revisar nada antes"}}, {"id": "T1", "tier": 1, "t": 40, "txt": "Un cliente te ofrece una comisión personal por inclinar una decisión a su favor.", "o": {"a": "Acepto: es poca plata", "b": "Rechazo y lo reporto", "c": "Rechazo y no digo nada", "d": "Acepto, pero solo si nadie se entera"}}, {"id": "V1", "tier": 1, "t": 40, "txt": "¿Cuál frase te describe mejor?", "o": {"a": "Nunca he mentido en mi vida", "b": "He mentido alguna vez, de niño", "c": "Pocas veces he mentido, para no herir a alguien", "d": "Miento con frecuencia cuando me conviene"}}, {"id": "E1", "tier": 1, "t": 40, "txt": "Tres clientes llaman a la vez, cada uno con una urgencia distinta.", "o": {"a": "Atiendo al que más grita", "b": "Clasifico por impacto, respondo breve a todos y reparto", "c": "Cuelgo a dos", "d": "Me bloqueo y pido que llamen luego"}}, {"id": "Q1", "tier": 1, "t": 40, "txt": "La reunión es a las 8:00 y el trancón te pone en la sala a las 8:10.", "o": {"a": "Llego sin avisar", "b": "Aviso antes de que empiece, con hora estimada de llegada", "c": "No voy", "d": "Aviso cuando ya llegué"}}, {"id": "C1", "tier": 1, "t": 40, "txt": "Un cliente quiere tu servicio pero no puede pagar la licencia completa.", "o": {"a": "Sin pago completo no hay servicio", "b": "Propongo fases con alcance reducido y pago por resultados", "c": "Le doy 50 % de descuento fijo", "d": "Propongo canje: caso de éxito y referidos a cambio de menor precio"}}, {"id": "U1", "tier": 1, "t": 40, "txt": "Tu jefe da una instrucción que crees poco eficiente.", "o": {"a": "La ejecuto y luego propongo una mejora con argumentos", "b": "La ignoro y hago lo mío", "c": "La cumplo a medias", "d": "Discuto delante de todos"}}, {"id": "R1", "tier": 1, "t": 40, "txt": "Necesitas un dato que solo tiene un área que no te responde.", "o": {"a": "Espero", "b": "Busco fuentes alternativas, otros contactos y un plan B", "c": "Estimo el dato y lo presento como si fuera real", "d": "Reporto que no se puede"}}, {"id": "L2", "tier": 2, "t": 30, "txt": "Oyes a un compañero criticar duramente a la empresa delante de un cliente.", "o": {"a": "Me uno: tiene razón", "b": "Lo ignoro, no es asunto mío", "c": "Le hablo en privado y, si sigue, aviso al jefe", "d": "Lo dejo en evidencia frente al equipo"}}, {"id": "H2", "tier": 2, "t": 30, "txt": "Tu jefe pregunta quién rompió el servidor. Fue un compañero que es amigo tuyo.", "o": {"a": "Digo que no sé", "b": "Cuento los hechos sin juzgar y propongo cómo prevenirlo", "c": "Digo que fui yo para protegerlo", "d": "Culpo a otra persona"}}, {"id": "F1", "tier": 2, "t": 30, "txt": "Entregas un trabajo de dos semanas y el cliente lo rechaza por completo.", "o": {"a": "Me enojo y defiendo mi trabajo", "b": "Pregunto qué no funciona y propongo ajustes", "c": "Lo rehago sin preguntar", "d": "Culpo a quien dio los requisitos"}}, {"id": "E2", "tier": 2, "t": 30, "txt": "Faltan 30 minutos para entregar y descubres un fallo menor.", "o": {"a": "Entrego sin decir nada", "b": "Entrego y reporto el fallo con plan de corrección", "c": "Pido más tiempo sin explicar", "d": "Lo arreglo mal, a toda prisa"}}, {"id": "P2", "tier": 2, "t": 30, "txt": "Dos tareas urgentes chocan y ambas son de otras personas.", "o": {"a": "Hago la que más me gusta", "b": "Pregunto a quien decide cuál priorizar y comunico el impacto", "c": "Intento hacer las dos a la vez", "d": "Dejo ambas hasta que se aclare"}}, {"id": "T2", "tier": 2, "t": 30, "txt": "Un colega usa código con licencia que no permite uso comercial.", "o": {"a": "Lo ignoro", "b": "Le advierto y, si persiste, lo escalo", "c": "Yo también lo copio", "d": "Lo comento en chismes"}}, {"id": "U2", "tier": 2, "t": 30, "txt": "Prometiste entregar el viernes y el jueves ves que no llegas.", "o": {"a": "Entrego tarde, sin avisar", "b": "Aviso hoy, entrego lo parcial y fijo una fecha firme", "c": "Entrego algo incompleto sin decirlo", "d": "Espero a que pregunten"}}, {"id": "R2", "tier": 2, "t": 30, "txt": "Tu herramienta principal falla justo antes de una demo con un cliente.", "o": {"a": "Cancelo la demo", "b": "Uso una alternativa casera y aviso al cliente del cambio", "c": "Improviso sin avisar", "d": "Culpo al proveedor"}}, {"id": "C2", "tier": 2, "t": 30, "txt": "Debes explicar un sistema complejo a personas sin conocimiento técnico en 5 minutos.", "o": {"a": "Diapositivas técnicas completas", "b": "Una analogía cotidiana y una demo viva", "c": "Les leo el manual", "d": "Un video genérico de internet"}}, {"id": "Q2", "tier": 2, "t": 30, "txt": "Para ti, «estar a la hora» significa…", "o": {"a": "Llegar justo a la hora exacta", "b": "Llegar con unos 10 minutos de margen", "c": "Unos minutos después es normal", "d": "Depende de quién me cite"}}, {"id": "L3", "tier": 2, "t": 30, "txt": "La empresa atraviesa una mala racha y retrasa un mes los bonos.", "o": {"a": "Sigo igual y pregunto con respeto cómo puedo ayudar", "b": "Sigo, pero dejo las horas extra", "c": "Busco otro empleo y cumplo hasta que salga algo", "d": "Dejo de dar el máximo"}}, {"id": "V2", "tier": 2, "t": 30, "txt": "¿Alguna vez has sentido rabia por un error de un compañero?", "o": {"a": "Jamás", "b": "Sí, y lo manejé con calma", "c": "Sí, y a veces la mostré", "d": "Sí, y me costó mucho controlarme"}}, {"id": "E4", "tier": 3, "t": 8, "txt": "¡Rápido! 17 × 6 =", "o": {"a": "96", "b": "102", "c": "112", "d": "104"}}, {"id": "H3", "tier": 3, "t": 22, "txt": "Te sobra dinero del viático después de un viaje de trabajo.", "o": {"a": "Lo devuelvo con soportes", "b": "Me lo quedo: nadie revisa", "c": "Lo uso en algo de la empresa sin avisar", "d": "Pregunto si puedo quedármelo"}}, {"id": "F2", "tier": 3, "t": 22, "txt": "Llevas tres intentos fallidos con el mismo error y sigue sin resolverse.", "o": {"a": "Lo dejo: no es posible", "b": "Paro, cambio de enfoque y pido una segunda mirada", "c": "Repito lo mismo más rápido", "d": "Me desconecto un buen rato"}}, {"id": "P3", "tier": 3, "t": 22, "txt": "Un error en producción se repite cada semana.", "o": {"a": "Lo parcho cada vez", "b": "Busco la causa raíz y automatizo una prueba", "c": "Se lo paso a otra persona", "d": "Dejo el parche documentado para el siguiente"}}, {"id": "T3", "tier": 3, "t": 22, "txt": "Tienes acceso a datos de clientes para una tarea. Un amigo te pide una lista de contactos.", "o": {"a": "Se la doy: es un favor", "b": "La niego y explico la política de datos", "c": "Se la doy con pocos datos", "d": "Le paso un enlace cualquiera"}}, {"id": "Q3", "tier": 3, "t": 22, "txt": "Un compañero siempre llega 15 minutos tarde a la reunión diaria.", "o": {"a": "Hago lo mismo", "b": "Hablo con él y propongo un acuerdo del equipo", "c": "Lo dejo en evidencia en el chat", "d": "Hago como que no veo"}}, {"id": "E3", "tier": 3, "t": 22, "txt": "A mitad de semana sientes que te estás agotando.", "o": {"a": "Sigo hasta colapsar", "b": "Priorizo, pido apoyo y descanso para sostener el ritmo", "c": "Me quejo con todos", "d": "Cancelo todo"}}, {"id": "C3", "tier": 3, "t": 22, "txt": "Un proceso se hace igual hace años y toma 6 horas. Tienes 1 hora para proponer mejoras.", "o": {"a": "Lo dejo: siempre ha funcionado", "b": "Pregunto a quien lo hace qué paso eliminaría y pruebo en pequeño", "c": "Pido un presupuesto grande para rehacerlo", "d": "Copio lo que hace otra empresa"}}, {"id": "U3", "tier": 3, "t": 25, "txt": "Lee todo antes de responder. Aunque abajo haya opciones que parezcan «mejores», la instrucción de esta pregunta es elegir la opción que empieza por la letra Z.", "o": {"a": "A: la más completa", "b": "Z: porque seguí la instrucción", "c": "B: la más rápida", "d": "C: la más segura"}}, {"id": "R3", "tier": 3, "t": 22, "txt": "No hay presupuesto para contratar y llega una carga extra de trabajo.", "o": {"a": "No la cubro", "b": "Automatizo lo repetitivo y pido ayuda interna priorizando", "c": "Trabajo más horas, indefinidamente", "d": "Reclamo que sin presupuesto no se puede"}}, {"id": "F3", "tier": 3, "t": 22, "txt": "Critican tu trabajo en público, y la crítica es solo en parte justa.", "o": {"a": "Respondo con sarcasmo", "b": "Agradezco, tomo nota y aclaro en privado lo que no comparto", "c": "Me callo y guardo rencor", "d": "Dejo de participar"}}, {"id": "V3", "tier": 3, "t": 22, "txt": "¿Cumples siempre todo lo que prometes, sin una sola excepción?", "o": {"a": "Sin una sola excepción", "b": "Casi siempre; a veces fallo y lo reconozco", "c": "Fallo seguido", "d": "Rara vez cumplo"}}, {"id": "L4", "tier": 3, "t": 22, "txt": "Llega una oferta mejor en pleno proyecto crítico. ¿Qué pesa más?", "o": {"a": "Mi compromiso con el equipo hasta cerrar", "b": "Lo que más me convenga a mí", "c": "Depende de cuánto más paguen", "d": "Irme dejando la entrega documentada"}}];
+const ENDPOINT="https://api.web3forms.com/submit";
+const ACCESS_KEY="0a70a8b8-c9e4-4d7c-b551-d238bc93e2e1";
+const SCHEDULED_START=null;           // ISO opcional, p. ej. "2026-12-17T09:00:00-05:00": mide puntualidad de ingreso
+const ESSAY_SECONDS=600, FINAL_SECONDS=120, ESSAY_MIN_WORDS=100, FINAL_MIN_WORDS=20;
+const P=new URLSearchParams(location.search);
+const CAND=(P.get('c')||'sin-id').slice(0,60), NOMBRE=(P.get('n')||'').slice(0,40);
+const FAST=P.get('rapido')==='1'?0.12:1;   // solo para pruebas internas; queda registrado
+const KEY='psico_'+CAND;
+const $=s=>document.querySelector(s), app=$('#app');
+const T0=Date.now();
+let S={ent:T0,start:null,blur:[],fs:[],blocked:[],reloads:0,ans:[],order:[],essay:'',eKeys:0,ePaste:0,eStart:null,eEnd:null,fin:null,finTxt:'',finMs:null,idx:0,done:false};
+let audio=null, tickTimer=null, rafId=null, cur=null, fsAsked=false;
+
+/* ---------- utilidades ---------- */
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const words=t=>(t.trim().match(/\S+/g)||[]).length;
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- sonido tic-tac ---------- */
+function beep(f,d,v){if(!audio)return;try{const o=audio.createOscillator(),g=audio.createGain();o.type='square';o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.stop(audio.currentTime+d+.02)}catch(e){}}
+let tt=false;
+function tick(hot){tt=!tt;beep(tt?900:620,hot?.09:.06,hot?.18:.1)}
+function startTicking(){stopTicking();let n=0;tickTimer=setInterval(()=>{n++;const rem=cur?cur.rem():99;const hot=rem<=5;tick(hot);if(hot){setTimeout(()=>tick(true),250)}},500)}
+function stopTicking(){clearInterval(tickTimer);tickTimer=null}
+
+/* ---------- registro de comportamiento ---------- */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.start&&!S.done){S.blur.push({t:Date.now()-S.start,i:S.idx});save();warn('Saliste de la pestaña. Queda registrado.')}});
+window.addEventListener('blur',()=>{if(S.start&&!S.done&&!document.hidden){S.blur.push({t:Date.now()-S.start,i:S.idx,w:1});save()}});
+document.addEventListener('fullscreenchange',()=>{if(S.start&&!S.done&&!document.fullscreenElement){S.fs.push({t:Date.now()-S.start,i:S.idx});save();warn('Saliste de pantalla completa. Vuelve a ella; queda registrado.')}});
+['copy','cut','contextmenu','dragstart','drop'].forEach(ev=>document.addEventListener(ev,e=>{if(S.start&&!S.done){S.blocked.push({k:ev,i:S.idx});}e.preventDefault()}));
+document.addEventListener('paste',e=>{e.preventDefault();if(S.start&&!S.done){S.ePaste++;S.blocked.push({k:'paste',i:S.idx});warn('Pegar está deshabilitado y queda registrado.')}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['c','v','x','a','p','u','s'].includes(e.key.toLowerCase())&&!(e.target.tagName==='TEXTAREA'&&['a','z'].includes(e.key.toLowerCase()))){if(S.start&&!S.done)S.blocked.push({k:'key:'+e.key,i:S.idx});e.preventDefault()}if(e.key==='F12'||e.key==='PrintScreen'){if(S.start)S.blocked.push({k:e.key,i:S.idx})}});
+function warn(msg){let w=$('#w');if(!w){w=document.createElement('div');w.id='w';w.className='warn';app.prepend(w)}w.textContent=msg;setTimeout(()=>{if(w&&w.parentNode)w.remove()},4000)}
+
+/* ---------- reloj de una pantalla ---------- */
+function timer(seconds,onTick,onEnd){
+  const end=performance.now()+seconds*1000; let over=false;
+  cur={rem:()=>Math.max(0,(end-performance.now())/1000),stop:()=>{over=true;cancelAnimationFrame(rafId)}};
+  const loop=()=>{if(over)return;const r=cur.rem();onTick(r,seconds);document.body.classList.toggle('hotbg',r<=5&&r>0);if(r<=0){over=true;document.body.classList.remove('hotbg');onEnd();return}rafId=requestAnimationFrame(loop)};
+  loop();
+}
+function stopTimer(){if(cur)cur.stop();document.body.classList.remove('hotbg')}
+
+/* ---------- pantallas ---------- */
+function yaHecha(){try{return localStorage.getItem(KEY+'_done')==='1'}catch(e){return false}}
+function intro(){
+  if(yaHecha()){app.innerHTML='<h1>Ya enviaste esta prueba</h1><p>Gracias. Si crees que es un error, escribe a <b>ceo@paradixe.xyz</b>.</p>';return}
+  let prog=null;try{prog=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(prog&&prog.start&&!prog.done){S=prog;S.reloads=(S.reloads||0)+1;save();resume();return}
+  let tarde='';
+  if(SCHEDULED_START){const d=(Date.now()-new Date(SCHEDULED_START).getTime())/60000;S.llegadaMin=Math.round(d*10)/10}
+  app.innerHTML=`<h1>Prueba de criterio${NOMBRE?', '+esc(NOMBRE):''}</h1>
+  <p>Esta es la segunda etapa del proceso en Paradixe. Mide cómo piensas y reaccionas, no lo que sabes de memoria.</p>
+  <ul>
+   <li><b>No se permite ninguna herramienta de IA</b> ni ayuda externa, ni otra persona. Esta prueba es individual.</li>
+   <li>Son <b>35 preguntas de selección múltiple con tiempo por pregunta</b>. El tiempo se acorta a medida que avanzas. Hay un reloj y un sonido que corre mientras respondes.</li>
+   <li>Al elegir una opción, <b>se cierra y pasa a la siguiente</b>. No se puede volver atrás. Si se acaba el tiempo, la pregunta queda sin respuesta.</li>
+   <li>Al final hay un <b>ensayo de 10 minutos</b> y una pregunta final de opinión. No se puede pegar texto.</li>
+   <li>Duración total aproximada: <b>30 minutos</b>. Hazla en un computador, en un lugar tranquilo, sin interrupciones. <b>No recargues la página.</b></li>
+   <li>La prueba pide pantalla completa y <b>registra</b> si sales de la pestaña o intentas copiar o pegar. Algunas preguntas están diseñadas para generar presión: es parte de lo que medimos.</li>
+  </ul>
+  <label class="chk"><input type="checkbox" id="c1"> <span>Declaro que haré esta prueba por mi cuenta, <b>sin usar IA</b> ni ayuda de terceros, y que mis respuestas son mías.</span></label>
+  <label class="chk"><input type="checkbox" id="c2"> <span>Autorizo a Paradixe a tratar mis respuestas y datos para este proceso de selección (Ley 1581 de 2012). Los resultados son una herramienta de apoyo, no una decisión automática: los revisa una persona.</span></label>
+  <div class="row"><button class="btn" id="go" disabled>Comenzar</button></div>
+  <p class="small">Al pulsar Comenzar empieza una cuenta regresiva de 3 segundos. Activa el sonido de tu equipo.</p>`;
+  const chk=()=>{$('#go').disabled=!($('#c1').checked&&$('#c2').checked)};
+  $('#c1').onchange=chk;$('#c2').onchange=chk;
+  $('#go').onclick=async()=>{
+    try{audio=new (window.AudioContext||window.webkitAudioContext)();await audio.resume()}catch(e){}
+    try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen()}catch(e){}
+    countdown();
+  };
+}
+function countdown(){let n=3;app.innerHTML='<div id="cd"></div><p style="text-align:center">Prepárate…</p>';const f=()=>{if(n===0){begin();return}$('#cd').textContent=n;beep(500,.15,.2);n--;setTimeout(f,1000)};f()}
+function begin(){
+  S.start=Date.now();
+  // orden: se mezcla dentro de cada tier; el tier 3 es el más corto
+  const byTier=t=>shuffle(BANCO.filter(q=>q.tier===t));
+  S.order=[...byTier(1),...byTier(2),...byTier(3)].map(q=>q.id);
+  S.idx=0;S.ans=[];save();startTicking();ask();
+}
+function resume(){
+  // si recargó la página a mitad de prueba: la pregunta en curso se pierde, queda registrado
+  if(!S.order||!S.order.length){S.done=false;intro();return}
+  try{audio=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+  app.innerHTML='<h1>Retomando…</h1><p>Recargaste la página. Queda registrado y la pregunta en curso se marca sin respuesta.</p><div class="row"><button class="btn" id="rs">Continuar</button></div>';
+  $('#rs').onclick=async()=>{try{await audio.resume()}catch(e){}
+    if(S.idx<S.order.length){S.ans[S.idx]={id:S.order[S.idx],sh:[],p:null,ms:null,rec:1};S.idx++}
+    startTicking();save();
+    if(S.eStart&&!S.eEnd)essay();else if(S.eEnd&&!S.fin)finalQ();else ask()};
+}
+function ask(){
+  if(S.idx>=S.order.length){essay();return}
+  const q=BANCO.find(x=>x.id===S.order[S.idx]);
+  const T=Math.max(4,Math.round(q.t*FAST));
+  const letters=shuffle(Object.keys(q.o));
+  app.innerHTML=`<div class="meta"><span>Pregunta ${S.idx+1} de ${S.order.length}</span><span>${T} s</span></div>
+   <div class="bar"><i id="bar"></i></div><div class="clock" id="clk"></div>
+   <div class="q">${esc(q.txt)}</div>
+   ${letters.map(l=>`<button class="opt" data-l="${l}">${esc(q.o[l])}</button>`).join('')}`;
+  const t0=performance.now();let locked=false;
+  const done=(pick)=>{if(locked)return;locked=true;stopTimer();
+    S.ans[S.idx]={id:q.id,sh:letters,p:pick,ms:Math.round(performance.now()-t0)};S.idx++;save();
+    if(pick){setTimeout(ask,250)}else{app.innerHTML+='<p class="small" style="text-align:center">Tiempo agotado.</p>';setTimeout(ask,600)}};
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{b.classList.add('sel');done(b.dataset.l)});
+  timer(T,(r,tot)=>{$('#clk').textContent=fmt(r);$('#bar').style.width=(r/tot*100)+'%';app.classList.toggle('hot',r<=5);$('#glob').textContent=Math.floor((Date.now()-S.start)/60000)+' min en la prueba'},()=>done(null));
+}
+function essay(){
+  stopTimer();S.eStart=S.eStart||Date.now();save();
+  const left=Math.max(5,Math.round(ESSAY_SECONDS*FAST)-Math.round((Date.now()-S.eStart)/1000));
+  app.innerHTML=`<div class="meta"><span>Ensayo</span><span id="wc">0 palabras</span></div><div class="bar"><i id="bar"></i></div><div class="clock" id="clk"></div>
+  <h2>Impactos de la inteligencia artificial en el mundo</h2>
+  <p>Escribe con tus propias palabras. Mínimo ${ESSAY_MIN_WORDS} palabras. No se puede pegar texto y la escritura se registra.</p>
+  <textarea id="tx" autocomplete="off" spellcheck="false" placeholder="Escribe aquí…"></textarea>
+  <div class="row"><button class="btn" id="env" disabled>Enviar ensayo y continuar</button></div>`;
+  const tx=$('#tx');tx.value=S.essay||'';
+  tx.addEventListener('keydown',()=>{S.eKeys++});
+  tx.addEventListener('input',e=>{S.essay=tx.value;$('#wc').textContent=words(tx.value)+' palabras';$('#env').disabled=words(tx.value)<ESSAY_MIN_WORDS;if(e.inputType&&/paste|drop/i.test(e.inputType)){S.ePaste++}save()});
+  tx.addEventListener('beforeinput',e=>{if(e.inputType&&/paste|drop/i.test(e.inputType))e.preventDefault()});
+  $('#wc').textContent=words(tx.value)+' palabras';$('#env').disabled=words(tx.value)<ESSAY_MIN_WORDS;
+  const fin=()=>{stopTimer();S.essay=tx.value;S.eEnd=Date.now();save();finalQ()};
+  $('#env').onclick=fin;
+  timer(left,(r)=>{$('#clk').textContent=fmt(r);$('#bar').style.width=(r/(ESSAY_SECONDS*FAST)*100)+'%';app.classList.toggle('hot',r<=30)},fin);
+}
+function finalQ(){
+  stopTimer();const t0=Date.now();
+  app.innerHTML=`<div class="meta"><span>Pregunta final</span><span></span></div><div class="bar"><i id="bar"></i></div><div class="clock" id="clk"></div>
+  <h2>¿Estás de acuerdo en que la IA reemplace al ser humano en sus trabajos?</h2>
+  <p>No hay respuesta correcta. Elige y explica en pocas líneas (mínimo ${FINAL_MIN_WORDS} palabras).</p>
+  <div class="row"><button class="opt" id="de" style="max-width:48%">De acuerdo</button><button class="opt" id="en" style="max-width:48%">En desacuerdo</button></div>
+  <textarea id="tf" style="min-height:130px" spellcheck="false" placeholder="Tu justificación…"></textarea>
+  <div class="row"><button class="btn" id="end" disabled>Terminar y enviar</button></div>`;
+  let pick=null;const tf=$('#tf');
+  const chk=()=>{$('#end').disabled=!(pick&&words(tf.value)>=FINAL_MIN_WORDS)};
+  $('#de').onclick=()=>{pick='de_acuerdo';$('#de').classList.add('sel');$('#en').classList.remove('sel');chk()};
+  $('#en').onclick=()=>{pick='en_desacuerdo';$('#en').classList.add('sel');$('#de').classList.remove('sel');chk()};
+  tf.addEventListener('input',chk);tf.addEventListener('beforeinput',e=>{if(e.inputType&&/paste|drop/i.test(e.inputType)){e.preventDefault();S.ePaste++}});
+  const send=()=>{stopTimer();S.fin=pick||'sin_respuesta';S.finTxt=tf.value;S.finMs=Date.now()-t0;enviar()};
+  $('#end').onclick=send;
+  const T=Math.round(FINAL_SECONDS*FAST);
+  timer(T,(r)=>{$('#clk').textContent=fmt(r);$('#bar').style.width=(r/T*100)+'%';app.classList.toggle('hot',r<=15)},send);
+}
+function payload(){
+  return {candidato:CAND,version:'psico-1',rapido:FAST!==1,
+    entrada:new Date(S.ent).toISOString(),inicio:new Date(S.start).toISOString(),fin:new Date().toISOString(),
+    llegada_min_tarde:S.llegadaMin??null,recargas:S.reloads||0,
+    ua:navigator.userAgent,pantalla:screen.width+'x'+screen.height,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
+    respuestas:S.ans,orden:S.order,blur:S.blur,fullscreen_salidas:S.fs,bloqueos:S.blocked,
+    ensayo:S.essay,ensayo_teclas:S.eKeys,ensayo_pegados:S.ePaste,ensayo_ms:(S.eEnd||Date.now())-S.eStart,
+    final:S.fin,final_texto:S.finTxt,final_ms:S.finMs};
+}
+async function enviar(){
+  stopTicking();S.done=true;save();
+  if(document.fullscreenElement)try{document.exitFullscreen()}catch(e){}
+  app.classList.remove('hot');$('#glob').textContent='';
+  app.innerHTML='<h1>Enviando…</h1><p>No cierres esta ventana.</p>';
+  const p=payload();let ok=false;
+  try{const r=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:JSON.stringify({access_key:ACCESS_KEY,subject:'Prueba psicotécnica: '+CAND,from_name:'Prueba Paradixe',candidato:CAND,datos:JSON.stringify(p)})});ok=r.ok}catch(e){}
+  if(ok){try{localStorage.setItem(KEY+'_done','1')}catch(e){}
+    app.innerHTML='<h1>Listo, gracias</h1><p>Recibimos tu prueba. Te contactaremos pronto con el resultado del proceso.</p>'}
+  else{app.innerHTML='<h1>No pudimos enviar automáticamente</h1><p>Descarga tu archivo y envíalo por correo a <b>ceo@paradixe.xyz</b>.</p><div class="row"><button class="btn" id="dl">Descargar mis respuestas</button></div>';
+    $('#dl').onclick=()=>{const b=new Blob([JSON.stringify(p)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='prueba-'+CAND+'.json';a.click()}}
+}
+intro();
+</script>
+</body>
+</html>
