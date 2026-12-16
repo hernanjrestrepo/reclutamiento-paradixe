@@ -215,6 +215,8 @@ const ENDPOINT = "https://api.web3forms.com/submit";
 const SK=['TypeScript / JavaScript','Node.js / NestJS','React / Next.js','PostgreSQL y SQL','Docker, Linux y despliegue','AWS (EC2, RDS, S3, IAM)','Integración de APIs y ERP (REST, SOAP, colas)','Trabajar con LLM / IA (APIs, RAG, agentes)','Git, pruebas y revisión de código','Python','.NET / C#','Inglés técnico (leer documentación)'];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const params=new URLSearchParams(location.search);const cand=(params.get('c')||'').slice(0,60);
+const CERRADOS=['waldo-castro','oldrin-paba','edgardo-polo'];
+if(CERRADOS.includes(cand)){document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="font-family:Arial,sans-serif;max-width:520px;margin:18vh auto;padding:24px;text-align:center;color:#12224B"><h2>Plazo vencido</h2><p>Este proceso de selección ya cerró para ti. Gracias por tu tiempo e interés en Paradixe.</p></div>'});window.stop&&0}
 const KEY='pdx_reclut_'+(cand||'anon');
 const steps=$$('.step');let cur=0;
 $('#skills').innerHTML=SK.map((s,i)=>`<div class="scale"><div>${s}</div><div class="seg">${[0,1,2,3,4].map(v=>`<label><input type="radio" name="sk${i}" value="${v}"><span>${v}</span></label>`).join('')}</div></div>`).join('');
