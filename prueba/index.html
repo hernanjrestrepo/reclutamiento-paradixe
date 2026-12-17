@@ -58,8 +58,8 @@ const SCHEDULED_START=null;           // ISO opcional, p. ej. "2026-12-17T09:00:
 const ESSAY_SECONDS=600, FINAL_SECONDS=120, ESSAY_MIN_WORDS=100, FINAL_MIN_WORDS=20;
 const P=new URLSearchParams(location.search);
 const CAND=(P.get('c')||'sin-id').slice(0,60), NOMBRE=(P.get('n')||'').slice(0,40);
-const CERRADOS=['waldo-castro','oldrin-paba','edgardo-polo','allison-segrera','nicolas-rodriguez','samuel-toro'];
-if(CERRADOS.includes(CAND)){document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="font-family:Arial,sans-serif;max-width:520px;margin:18vh auto;padding:24px;text-align:center;color:#12224B"><h2>Plazo vencido</h2><p>Este proceso de selección ya cerró para ti. Gracias por tu tiempo e interés en Paradixe.</p></div>'});window.stop&&0}
+const CERRADOS=['8bf9f37582f2be1afc287246020a5a4562eb5a71641d91df7075f36dd4454f4d', '92fc346bac6a545e00c4d1fb2f66495fac6693142026d01032d71e7eb46697df', '4dfe2b9589d351be1a51e4c7a2f96d896fb5f6c14aa95b4a549d771c84b2772e', 'afabf370ca7bd2a181b0ef746c398ee696f1e4e84aa7078643d9f8344fce6ee3', '595b2080a1eec770dd09cae101675c33b5d52e6a45c287f53ead108612af3a05', '60cb156dc65b277ff145cef51618ea3d7a18f6b22ee999627899f44a107c1270'];
+crypto.subtle.digest('SHA-256',new TextEncoder().encode('pdx-recl-2026:'+CAND)).then(b=>{const h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');if(!CERRADOS.includes(h))return;document.addEventListener('DOMContentLoaded',()=>{document.body.innerHTML='<div style="font-family:Arial,sans-serif;max-width:520px;margin:18vh auto;padding:24px;text-align:center;color:#12224B"><h2>Plazo vencido</h2><p>Este proceso de selección ya cerró para ti. Gracias por tu tiempo e interés en Paradixe.</p></div>'});window.stop&&0});
 const FAST=P.get('rapido')==='1'?0.12:1;   // solo para pruebas internas; queda registrado
 const KEY='psico_'+CAND;
 const $=s=>document.querySelector(s), app=$('#app');
